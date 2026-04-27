@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 20mm; }
+  body { font-family: Arial, sans-serif; font-size: 9pt; color: #1e293b; }
+  h1 { font-size: 13pt; margin: 0 0 4px; }
+  .meta { font-size: 8pt; color: #64748b; margin-bottom: 16px; }
+  .meta span { margin-right: 12px; }
+  .file-id { font-size: 7pt; color: #94a3b8; margin-top: 4px; word-break: break-all; }
+  .sec-title {
+    background: #1e293b; color: white;
+    font-size: 9pt; font-weight: bold;
+    padding: 5px 8px; margin-top: 14px; margin-bottom: 0;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  tr.group td {
+    background: #f1f5f9; font-size: 7.5pt; font-weight: bold;
+    text-transform: uppercase; letter-spacing: .04em;
+    color: #2563eb; padding: 4px 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  tr.row td { padding: 4px 8px; border-bottom: 1px solid #f1f5f9; font-size: 9pt; }
+  tr.row td:last-child { text-align: right; font-weight: 600; }
+  tr.row td:first-child { color: #64748b; width: 60%; }
+  .header-rule { border-top: 2px solid #2563eb; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<h1>{{ org }}</h1>
+<hr class="header-rule">
+<div class="meta">
+  <span>ИНН {{ inn }}</span>
+  <span>Год: {{ god }}</span>
+  <span>{{ period }}</span>
+  <span>{{ data_dok }}</span>
+  <span>КНД {{ knd }}</span>
+  <span>{{ vers_prog }}</span>
+</div>
+<div class="file-id">{{ id_faila }}</div>
+
+{% for sec in sections %}
+<div class="sec-title">{{ sec.title }}</div>
+<table>
+  {% for row in sec.rows %}
+    {% if row[0] == '__section__' %}
+      <tr class="group"><td colspan="2">{{ row[1] }}</td></tr>
+    {% else %}
+      <tr class="row">
+        <td>{{ row[1] }}</td>
+        <td>
+          {% set v = row[2] %}
+          {% if v is none or v == '' %}—
+          {% elif v is number %}{{ "{:,}".format(v).replace(",", " ") }}
+          {% else %}{{ v }}{% endif %}
+        </td>
+      </tr>
+    {% endif %}
+  {% endfor %}
+</table>
+{% endfor %}
+</body>
+</html>

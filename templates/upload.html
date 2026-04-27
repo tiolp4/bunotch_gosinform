@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Загрузка{% endblock %}
+{% block content %}
+<div class="page-title">Загрузка файлов XML</div>
+
+<div style="background:#fff;border:1px solid var(--line);max-width:560px">
+  <div style="padding:10px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">
+    Файлы NO_BUHOTCH
+  </div>
+  <div style="padding:24px">
+    <form method="post" enctype="multipart/form-data">
+      <div class="upload-zone mb-3" id="dz" onclick="document.getElementById('fi').click()">
+        <div style="font-size:2rem;color:var(--line);margin-bottom:8px">↑</div>
+        <div style="font-weight:600;color:var(--text)">Нажмите или перетащите XML-файлы</div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:4px">windows-1251 / UTF-8</div>
+        <input type="file" name="xml_files" id="fi" multiple accept=".xml"
+               style="display:none" onchange="show(this)">
+      </div>
+      <div id="fl" class="mb-3" style="display:none;font-size:.83rem;color:var(--muted)"></div>
+      <button type="submit" class="btn btn-primary w-100" id="sb" disabled>
+        Загрузить в базу данных
+      </button>
+    </form>
+    <div style="margin-top:16px;padding:10px 14px;background:#f5f7fa;font-size:.79rem;color:var(--muted);border-left:3px solid var(--line)">
+      CLI: <code>python parser.py report.xml</code>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function show(inp) {
+  const files = [...inp.files];
+  document.getElementById('fl').innerHTML = files.map(f =>
+    `<div>▸ ${f.name} <span style="color:#aaa">(${(f.size/1024).toFixed(1)} KB)</span></div>`
+  ).join('');
+  document.getElementById('fl').style.display = files.length ? '' : 'none';
+  document.getElementById('sb').disabled = !files.length;
+}
+const dz = document.getElementById('dz');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{
+  e.preventDefault();dz.classList.remove('drag');
+  const dt=new DataTransfer();
+  [...e.dataTransfer.files].forEach(f=>dt.items.add(f));
+  const fi=document.getElementById('fi'); fi.files=dt.files; show(fi);
+});
+</script>
+{% endblock %}

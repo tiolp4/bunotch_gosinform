@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Бухотчётность</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+          rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body, #root { height: 100%; }
+
+        :root {
+          --sans:  'IBM Plex Sans', system-ui, sans-serif;
+          --serif: 'IBM Plex Serif', Georgia, serif;
+          --mono:  'IBM Plex Mono', 'Consolas', monospace;
+
+          --ink:       #0d1117;
+          --ink-2:     #24292f;
+          --ink-3:     #57606a;
+          --ink-4:     #8c959f;
+          --ink-5:     #d0d7de;
+
+          --paper:     #ffffff;
+          --paper-2:   #f6f8fa;
+          --paper-3:   #eaeef2;
+
+          --gold:      #b08020;
+          --gold-bg:   #fdf6e3;
+          --blue:      #0550ae;
+          --blue-bg:   #ddf4ff;
+          --green:     #116329;
+          --green-bg:  #dafbe1;
+          --red:       #a40e26;
+          --red-bg:    #ffebe9;
+
+          --sidebar-bg:     #0d1117;
+          --sidebar-border: #21262d;
+          --sidebar-hover:  #161b22;
+          --sidebar-active: #1f2d3d;
+          --sidebar-text:   #8b949e;
+          --sidebar-text-a: #e6edf3;
+          --sidebar-accent: #388bfd;
+        }
+
+        body {
+          font-family: var(--sans);
+          font-size: 13px;
+          color: var(--ink);
+          background: var(--paper-2);
+          -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--ink-5); border-radius: 3px; }
+
+        /* ── Layout ── */
+        #root { display: flex; overflow: hidden; }
+        .sidebar { width: 220px; min-width: 220px; background: var(--sidebar-bg); display: flex; flex-direction: column; border-right: 1px solid var(--sidebar-border); overflow-y: auto; }
+        .main    { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .scroller { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+        /* ── Sidebar ── */
+        .s-logo {
+          padding: 18px 16px 14px;
+          border-bottom: 1px solid var(--sidebar-border);
+        }
+        .s-logo-name {
+          font-family: var(--serif);
+          font-size: 15px;
+          font-weight: 600;
+          color: var(--sidebar-text-a);
+          letter-spacing: .01em;
+        }
+        .s-logo-sub {
+          font-size: 10px;
+          color: var(--sidebar-text);
+          margin-top: 2px;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+        }
+        .s-section {
+          padding: 14px 16px 4px;
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: .1em;
+          text-transform: uppercase;
+          color: #484f58;
+        }
+        .s-item {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          padding: 7px 16px;
+          font-size: 12.5px;
+          font-weight: 400;
+          color: var(--sidebar-text);
+          cursor: pointer;
+          text-decoration: none;
+          transition: background .1s, color .1s;
+          border-left: 2px solid transparent;
+        }
+        .s-item:hover  { background: var(--sidebar-hover); color: var(--sidebar-text-a); }
+        .s-item.active { background: var(--sidebar-active); color: var(--sidebar-text-a); border-left-color: var(--sidebar-accent); font-weight: 500; }
+        .s-item.active svg { color: var(--sidebar-accent); }
+        .s-footer {
+          margin-top: auto;
+          padding: 12px 16px;
+          border-top: 1px solid var(--sidebar-border);
+        }
+        .s-badge {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          font-size: 11px;
+          color: #484f58;
+        }
+        .s-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+        /* ── Topbar ── */
+        .topbar {
+          height: 48px;
+          min-height: 48px;
+          background: var(--paper);
+          border-bottom: 1px solid var(--ink-5);
+          display: flex;
+          align-items: center;
+          padding: 0 32px;
+          gap: 6px;
+          font-size: 12px;
+          color: var(--ink-3);
+        }
+        .topbar a { color: var(--blue); text-decoration: none; }
+        .topbar a:hover { text-decoration: underline; }
+        .topbar-sep { color: var(--ink-5); margin: 0 2px; }
+
+        /* ── Page title ── */
+        .page-head { margin-bottom: 24px; }
+        .page-head h1 {
+          font-family: var(--serif);
+          font-size: 22px;
+          font-weight: 600;
+          color: var(--ink);
+          letter-spacing: -.01em;
+        }
+        .page-head p { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+
+        /* ── Cards ── */
+        .card {
+          background: var(--paper);
+          border: 1px solid var(--ink-5);
+          border-radius: 6px;
+        }
+        .card-header {
+          padding: 11px 16px;
+          border-bottom: 1px solid var(--ink-5);
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: .06em;
+          text-transform: uppercase;
+          color: var(--ink-3);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        /* ── Stats grid ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 18px; }
+        .stat-box { background: var(--paper); border: 1px solid var(--ink-5); border-radius: 6px; padding: 14px 18px; }
+        .stat-box .val { font-family: var(--mono); font-size: 26px; font-weight: 500; color: var(--ink); line-height: 1; }
+        .stat-box .lbl { font-size: 10.5px; color: var(--ink-4); text-transform: uppercase; letter-spacing: .06em; margin-top: 5px; }
+
+        /* ── Search ── */
+        .search-row { display: flex; gap: 8px; margin-bottom: 16px; }
+        .search-wrap { position: relative; flex: 1; }
+        .search-wrap .ico { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--ink-4); pointer-events: none; }
+        .search-inp {
+          width: 100%;
+          padding: 7px 12px 7px 32px;
+          border: 1px solid var(--ink-5);
+          border-radius: 6px;
+          font: 13px var(--sans);
+          color: var(--ink);
+          background: var(--paper);
+          outline: none;
+          transition: border-color .15s, box-shadow .15s;
+        }
+        .search-inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(5,80,174,.1); }
+
+        /* ── List table ── */
+        .list-wrap { background: var(--paper); border: 1px solid var(--ink-5); border-radius: 6px; overflow: hidden; }
+        .list-tbl { width: 100%; border-collapse: collapse; }
+        .list-tbl thead th {
+          padding: 9px 14px;
+          text-align: left;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: .07em;
+          text-transform: uppercase;
+          color: var(--ink-4);
+          border-bottom: 1px solid var(--ink-5);
+          background: var(--paper-2);
+          white-space: nowrap;
+        }
+        .list-tbl tbody td { padding: 10px 14px; border-bottom: 1px solid var(--paper-3); font-size: 13px; vertical-align: middle; }
+        .list-tbl tbody tr:last-child td { border-bottom: none; }
+        .list-tbl tbody tr:hover td { background: var(--paper-2); }
+        .list-tbl .org-cell { font-weight: 500; color: var(--ink); max-width: 260px; }
+        .list-tbl .org-cell > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .list-tbl .mono { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+
+        /* ── Org header (detail) ── */
+        .org-hdr {
+          background: var(--paper);
+          border: 1px solid var(--ink-5);
+          border-radius: 6px;
+          border-top: 3px solid var(--ink);
+          padding: 18px 22px;
+          margin-bottom: 8px;
+        }
+        .org-hdr h2 { font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--ink); margin-bottom: 8px; line-height: 1.25; }
+        .org-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--ink-3); }
+        .org-meta b { color: var(--ink-2); font-weight: 500; }
+        .org-id { font-family: var(--mono); font-size: 10px; color: var(--ink-5); margin-top: 8px; word-break: break-all; }
+
+        /* ── Section nav ── */
+        .sec-nav { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+        .sec-pill {
+          padding: 3px 11px;
+          border: 1px solid var(--ink-5);
+          border-radius: 20px;
+          font-size: 11px;
+          font-weight: 500;
+          color: var(--ink-3);
+          cursor: pointer;
+          transition: all .12s;
+          background: var(--paper);
+        }
+        .sec-pill:hover { border-color: var(--ink-2); color: var(--ink); }
+
+        /* ── Section panels ── */
+        .sec-panel { background: var(--paper); border: 1px solid var(--ink-5); border-radius: 6px; margin-bottom: 6px; overflow: hidden; }
+        .sec-hdr {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 10px 16px;
+          background: var(--ink-2);
+          cursor: pointer;
+          user-select: none;
+          transition: background .1s;
+        }
+        .sec-hdr:hover { background: var(--ink); }
+        .sec-hdr-text {
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+          color: #8b949e;
+        }
+        .sec-hdr-chevron { color: #484f58; transition: transform .2s; }
+        .sec-hdr-chevron.open { transform: rotate(180deg); }
+
+        /* ── Detail table ── */
+        .dtbl-wrap { width: 100%; overflow-x: auto; }
+        .dtbl { border-collapse: collapse; width: 100%; }
+        .dtbl thead th {
+          position: sticky; top: 0;
+          background: var(--paper-2);
+          z-index: 1;
+        }
+        .dtbl .d-sub td {
+          padding: 8px 16px;
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--ink-2);
+          background: var(--paper-2);
+          border-top: 2px solid var(--paper-3);
+          border-bottom: 1px solid var(--paper-3);
+          letter-spacing: normal;
+          text-transform: none;
+        }
+        .dtbl .d-row td { padding: 7px 14px; border-bottom: 1px solid var(--paper-3); font-size: 12.5px; vertical-align: middle; }
+        .dtbl .d-row:last-child td { border-bottom: none; }
+        .dtbl .d-row:nth-child(even) td { background: var(--paper-2); }
+        .dtbl .d-row td:first-child {
+          color: var(--ink-3);
+          min-width: 240px;
+          max-width: 380px;
+          word-break: break-word;
+          white-space: normal;
+        }
+        .dtbl .d-row td:not(:first-child) {
+          font-family: var(--mono);
+          font-size: 12px;
+          font-weight: 500;
+          text-align: right;
+          color: var(--ink);
+          white-space: nowrap;
+          min-width: 110px;
+          padding-left: 22px;
+        }
+        .dtbl .d-row td.neg { color: var(--red); }
+        .dtbl .d-row:hover td { background: var(--paper-2) !important; }
+
+        /* ── Transposed table (metadata sections) ── */
+        .dtbl-trans { width: auto; min-width: 100%; }
+        .dtbl-trans thead th {
+          padding: 9px 16px;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: .04em;
+          text-transform: uppercase;
+          color: var(--ink-4);
+          background: var(--paper-2);
+          border-bottom: 1px solid var(--ink-5);
+          white-space: nowrap;
+          text-align: left;
+          vertical-align: bottom;
+          min-width: 150px;
+          max-width: 360px;
+        }
+        .dtbl-trans tbody td {
+          padding: 11px 16px;
+          font-size: 13px;
+          font-weight: 500;
+          color: var(--ink);
+          background: var(--paper);
+          white-space: nowrap;
+          border-bottom: 1px solid var(--paper-3);
+          min-width: 150px;
+          max-width: 360px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .dtbl-trans tbody td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+        .dtbl-trans tbody td.neg { color: var(--red); }
+        .dtbl-divider {
+          padding: 10px 16px 8px;
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--ink-2);
+          background: var(--paper-2);
+          border-top: 2px solid var(--paper-3);
+          border-bottom: 1px solid var(--paper-3);
+        }
+
+        /* ── Buttons ── */
+        .btn {
+          display: inline-flex; align-items: center; gap: 5px;
+          padding: 6px 14px; border-radius: 6px; font: 500 12.5px var(--sans);
+          border: 1px solid transparent; cursor: pointer; text-decoration: none;
+          transition: all .12s; white-space: nowrap; user-select: none;
+        }
+        .btn:disabled { opacity: .5; pointer-events: none; }
+        .btn-primary { background: var(--ink-2); color: #e6edf3; border-color: var(--ink-2); }
+        .btn-primary:hover { background: var(--ink); }
+        .btn-ghost   { background: transparent; color: var(--ink-2); border-color: var(--ink-5); }
+        .btn-ghost:hover { background: var(--paper-3); }
+        .btn-red     { background: transparent; color: var(--red); border-color: #ffb8b8; }
+        .btn-red:hover { background: var(--red-bg); }
+        .btn-sm { padding: 4px 10px; font-size: 11.5px; }
+        .btn-lg { padding: 9px 20px; font-size: 13.5px; }
+
+        /* ── Forms ── */
+        .fg { margin-bottom: 16px; }
+        .flbl { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 5px; letter-spacing: .01em; }
+        .finp {
+          width: 100%; padding: 7px 11px; border: 1px solid var(--ink-5); border-radius: 6px;
+          font: 13px var(--sans); color: var(--ink); outline: none; transition: all .15s;
+        }
+        .finp.mono { font-family: var(--mono); font-size: 12px; }
+        .finp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(5,80,174,.1); }
+        .fhint { margin-top: 4px; font-size: 11px; color: var(--ink-4); line-height: 1.5; }
+
+        /* ── Alerts ── */
+        .alert { padding: 10px 14px; border-radius: 6px; font-size: 12.5px; display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+        .alert-ok   { background: var(--green-bg); color: var(--green); border: 1px solid #b7f0c7; }
+        .alert-err  { background: var(--red-bg);   color: var(--red);   border: 1px solid #ffc1c0; }
+        .alert-warn { background: var(--gold-bg);  color: var(--gold);  border: 1px solid #f0d090; }
+
+        /* ── Tags ── */
+        .tag { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 500; letter-spacing: .02em; }
+        .tag-blue  { background: var(--blue-bg);  color: var(--blue);  }
+        .tag-green { background: var(--green-bg); color: var(--green); }
+        .tag-gold  { background: var(--gold-bg);  color: var(--gold);  }
+        .tag-gray  { background: var(--paper-3);  color: var(--ink-3); border: 1px solid var(--ink-5); }
+
+        /* ── Upload zone ── */
+        .upzone {
+          border: 1.5px dashed var(--ink-5); border-radius: 8px; padding: 48px 24px;
+          text-align: center; cursor: pointer; transition: all .15s;
+        }
+        .upzone:hover, .upzone.drag { border-color: var(--blue); background: #f0f6ff; }
+        .upzone-ico { font-size: 32px; margin-bottom: 10px; display: block; }
+
+        /* ── Status bar ── */
+        .status-row {
+          display: flex; align-items: center; gap: 12px;
+          padding: 12px 16px; border-radius: 6px; margin-bottom: 16px;
+          border: 1px solid var(--ink-5); background: var(--paper);
+        }
+        .status-ico { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* ── Spinner / animations ── */
+        @keyframes spin   { to { transform: rotate(360deg); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .spin    { animation: spin .75s linear infinite; }
+        .fadein  { animation: fadeUp .18s ease-out; }
+
+        /* ── Empty state ── */
+        .empty { text-align: center; padding: 64px 24px; }
+        .empty-icon { font-size: 42px; margin-bottom: 14px; display: block; opacity: .5; }
+        .empty-title { font-family: var(--serif); font-size: 17px; color: var(--ink-3); margin-bottom: 6px; }
+        .empty-sub { font-size: 12px; color: var(--ink-4); }
+
+        /* ── Code block ── */
+        .code-block {
+          background: var(--paper-2); border: 1px solid var(--ink-5);
+          border-left: 3px solid var(--ink-5); border-radius: 4px;
+          padding: 10px 14px; font: 11.5px var(--mono); color: var(--ink-3); margin-top: 14px;
+        }
+
+        /* ── Toast ── */
+        .toasts { position: fixed; bottom: 22px; right: 22px; display: flex; flex-direction: column; gap: 7px; z-index: 9999; }
+        .toast {
+          padding: 11px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+          box-shadow: 0 8px 24px rgba(0,0,0,.2);
+          animation: fadeUp .2s ease-out;
+          max-width: 340px; line-height: 1.4;
+        }
+        .toast-ok   { background: #0d1117; color: #56d364; border: 1px solid #238636; }
+        .toast-err  { background: #0d1117; color: #f85149; border: 1px solid #da3633; }
+        .toast-info { background: #0d1117; color: #79c0ff; border: 1px solid #388bfd; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+    const { useState, useEffect, useCallback, useRef, createContext, useContext } = React;
+
+    // ─── Toast ────────────────────────────────────────────────────────────────────
+    const TC = createContext(null);
+    function ToastProvider({ children }) {
+      const [list, setList] = useState([]);
+      const add = useCallback((msg, type = 'info') => {
+        const id = Date.now() + Math.random();
+        setList(l => [...l, { id, msg, type }]);
+        setTimeout(() => setList(l => l.filter(x => x.id !== id)), 3500);
+      }, []);
+      return (
+        <TC.Provider value={add}>
+          {children}
+          <div className="toasts">
+            {list.map(t => <div key={t.id} className={`toast toast-${t.type}`}>{t.msg}</div>)}
+          </div>
+        </TC.Provider>
+      );
+    }
+    const useToast = () => useContext(TC);
+
+    // ─── Router ───────────────────────────────────────────────────────────────────
+    const getRoute = () => {
+      const h = (window.location.hash || '#/').slice(1);
+      if (h.startsWith('/report/')) return { page: 'detail', id: decodeURIComponent(h.slice(8)) };
+      if (h === '/upload')   return { page: 'upload' };
+      if (h === '/settings') return { page: 'settings' };
+      return { page: 'list' };
+    };
+
+    // ─── API ──────────────────────────────────────────────────────────────────────
+    const api = {
+      async get(u) {
+        const r = await fetch(u);
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'Ошибка запроса');
+        return j;
+      },
+      async postJson(u, b) {
+        const r = await fetch(u, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b) });
+        return r.json();
+      },
+      async upload(files) {
+        const fd = new FormData();
+        [...files].forEach(f => fd.append('xml_files', f));
+        return (await fetch('/api/upload', { method:'POST', body: fd })).json();
+      },
+    };
+
+    // ─── Utils ────────────────────────────────────────────────────────────────────
+    const fmt = v => {
+      if (v === null || v === undefined || v === '') return '—';
+      if (typeof v === 'number') return v.toLocaleString('ru-RU');
+      return String(v);
+    };
+
+    // ─── SVG Icons ────────────────────────────────────────────────────────────────
+    const Ic = ({ n, s = 15 }) => {
+      const w = { width: s, height: s, display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 };
+      const d = {
+        list:     'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+        upload:   'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m7-7l5-5 5 5M12 3v12',
+        cog:      'M12 15a3 3 0 100-6 3 3 0 000 6zm0 0v3m0-18v3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12M3 12h3m15 0h-3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12',
+        db:       'M12 2C6.48 2 2 3.79 2 6v12c0 2.21 4.48 4 10 4s10-1.79 10-4V6c0-2.21-4.48-4-10-4zm0 18c-5.52 0-8-1.79-8-2V8.28c1.78 1.1 4.77 1.72 8 1.72s6.22-.62 8-1.72V18c0 .21-2.48 2-8 2zm0-10c-5.52 0-8-1.79-8-2s2.48-2 8-2 8 1.79 8 2-2.48 2-8 2z',
+        search:   'M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z',
+        back:     'M19 12H5m7 7l-7-7 7-7',
+        pdf:      'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 1v5h5M8 13h8M8 17h5',
+        link:     'M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6m5-3h6v6m-11 5L21 3',
+        chevD:    'M6 9l6 6 6-6',
+        chevU:    'M18 15l-6-6-6 6',
+        check:    'M20 6L9 17l-5-5',
+        x:        'M18 6L6 18M6 6l12 12',
+        file:     'M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7zm0 0v7h7',
+      };
+      return <svg style={w} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d[n] || ''}/></svg>;
+    };
+
+    // ─── Spinner ──────────────────────────────────────────────────────────────────
+    const Spinner = ({ s = 20 }) => (
+      <svg className="spin" style={{ width:s, height:s }} viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#d0d7de" strokeWidth="3"/>
+        <path d="M12 2a10 10 0 0110 10" stroke="#0550ae" strokeWidth="3" strokeLinecap="round"/>
+      </svg>
+    );
+
+    // ─── Sidebar ──────────────────────────────────────────────────────────────────
+    function Sidebar({ route, status }) {
+      const nav = [
+        { page:'list',     href:'#/',         label:'Реестр отчётов', icon:'list'   },
+        { page:'upload',   href:'#/upload',   label:'Загрузка XML',   icon:'upload' },
+        { page:'settings', href:'#/settings', label:'Настройки',      icon:'cog'    },
+      ];
+      const isMongo = status?.backend === 'mongo';
+      return (
+        <aside className="sidebar">
+          <div className="s-logo">
+            <div className="s-logo-name">Бухотчётность</div>
+            <div className="s-logo-sub">ФНС · NO_BUHOTCH</div>
+          </div>
+          <div className="s-section">Навигация</div>
+          <nav>
+            {nav.map(n => (
+              <a key={n.page} href={n.href} className={`s-item ${route.page === n.page ? 'active' : ''}`}>
+                <Ic n={n.icon} s={14}/> {n.label}
+              </a>
+            ))}
+          </nav>
+          <div className="s-footer">
+            <div className="s-badge">
+              <span className="s-dot" style={{ background: isMongo ? '#3fb950' : '#d29922' }}/>
+              <div>
+                <div style={{ color:'#8b949e', fontSize:11, fontWeight:500 }}>
+                  {isMongo ? 'MongoDB' : 'SQLite (локально)'}
+                </div>
+                <div style={{ color:'#484f58', fontSize:10, marginTop:1, wordBreak:'break-all', fontFamily:'var(--mono)' }}>
+                  {(status?.mongo_uri || '').replace('mongodb://','').split('@').pop()}
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      );
+    }
+
+    // ─── Reports Page ─────────────────────────────────────────────────────────────
+    function ReportsPage() {
+      const [rows, setRows]     = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [q, setQ]           = useState('');
+      const toast = useToast();
+
+      const load = useCallback(async (query='') => {
+        setLoading(true);
+        try {
+          const { data } = await api.get(`/api/reports?q=${encodeURIComponent(query)}`);
+          setRows(data);
+        } catch(e) { toast(e.message, 'err'); }
+        finally { setLoading(false); }
+      }, []);
+
+      useEffect(() => { load(); }, []);
+
+      const orgs = new Set(rows.map(r => r.inn)).size;
+      const years = [...new Set(rows.map(r => r.god))].sort().reverse().slice(0,3).join(', ');
+
+      return (
+        <div className="fadein">
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:22 }}>
+            <div className="page-head" style={{ marginBottom:0 }}>
+              <h1>Реестр отчётов</h1>
+              <p>Бухгалтерская отчётность организаций по форме КНД 0710099</p>
+            </div>
+            <a href="#/upload" className="btn btn-primary"><Ic n="upload" s={13}/> Загрузить XML</a>
+          </div>
+
+          {!loading && rows.length > 0 && (
+            <div className="stats-grid">
+              <div className="stat-box">
+                <div className="val">{rows.length}</div>
+                <div className="lbl">Отчётов в базе</div>
+              </div>
+              <div className="stat-box">
+                <div className="val">{orgs}</div>
+                <div className="lbl">Организаций</div>
+              </div>
+              <div className="stat-box">
+                <div className="val" style={{ fontSize:18 }}>{years || '—'}</div>
+                <div className="lbl">Отчётные годы</div>
+              </div>
+            </div>
+          )}
+
+          <form className="search-row" onSubmit={e => { e.preventDefault(); load(q); }}>
+            <div className="search-wrap">
+              <span className="ico"><Ic n="search" s={13}/></span>
+              <input
+                className="search-inp"
+                value={q}
+                onChange={e => setQ(e.target.value)}
+                placeholder="Наименование организации, ИНН, идентификатор файла..."
+              />
+            </div>
+            <button type="submit" className="btn btn-ghost">Найти</button>
+            {q && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setQ(''); load(''); }}><Ic n="x" s={12}/></button>}
+          </form>
+
+          {loading ? (
+            <div style={{ display:'flex', justifyContent:'center', padding:'60px 0' }}><Spinner s={32}/></div>
+          ) : rows.length === 0 ? (
+            <div className="empty">
+              <span className="empty-icon">📋</span>
+              <div className="empty-title">{q ? `Ничего не найдено по «${q}»` : 'База данных пуста'}</div>
+              <div className="empty-sub">{!q && <a href="#/upload" style={{ color:'var(--blue)' }}>Загрузите XML-файл для начала работы</a>}</div>
+            </div>
+          ) : (
+            <div className="list-wrap">
+              <table className="list-tbl">
+                <thead>
+                  <tr>
+                    <th style={{ paddingLeft:18 }}>Организация</th>
+                    <th>ИНН</th>
+                    <th>КПП</th>
+                    <th>Год</th>
+                    <th>Период</th>
+                    <th>Дата</th>
+                    <th>КНД</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(r => (
+                    <tr key={r.id}>
+                      <td className="org-cell" style={{ paddingLeft:18 }}>
+                        <div title={r.org}>{r.org}</div>
+                        {r.korr > 0 && <span className="tag tag-gold" style={{ marginTop:3 }}>Корр. {r.korr}</span>}
+                      </td>
+                      <td className="mono">{r.inn}</td>
+                      <td className="mono" style={{ color:'var(--ink-4)' }}>{r.kpp}</td>
+                      <td style={{ fontFamily:'var(--mono)', fontWeight:600 }}>{r.god}</td>
+                      <td><span className="tag tag-green">{r.period}</span></td>
+                      <td style={{ color:'var(--ink-4)', fontFamily:'var(--mono)', fontSize:11.5 }}>{r.data_dok}</td>
+                      <td><span className="tag tag-blue">{r.knd}</span></td>
+                      <td style={{ paddingRight:14 }}>
+                        <a href={`#/report/${encodeURIComponent(r.id)}`} className="btn btn-ghost btn-sm">
+                          Открыть →
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      );
+    }
+const PERIOD_PATTERNS = [
+  { re: /^на\s+31\s+декабря\s+года[,\s]+предшеств\S*\s+предыдущему/i, short: '31 дек. позапр. года' },
+  { re: /^на\s+31\s+декабря\s+предыдущего\s+года/i,                    short: '31 дек. пред. года' },
+  { re: /^на\s+отч[её]тную\s+дату/i,                                    short: 'На отч. дату' },
+  { re: /^за\s+отч[её]тный\s+период/i,                                  short: 'Отч. период' },
+  { re: /^за\s+предыдущий\s+период/i,                                   short: 'Пред. период' },
+];
+
+const COLUMN_ORDER = [
+  'На отч. дату', 'Отч. период',
+  '31 дек. пред. года', 'Пред. период',
+  '31 дек. позапр. года',
+];
+
+function splitPeriod(label) {
+  const stripped = label.replace(/^\s*↳\s*/, '').trim();
+  for (const p of PERIOD_PATTERNS) {
+    const m = stripped.match(p.re);
+    if (m) {
+      const rest = stripped.slice(m[0].length).replace(/^[\s,;:.\-—–]+/, '').trim();
+      return { short: p.short, indicator: rest };
+    }
+  }
+  return null;
+}
+
+function buildTable(rows) {
+  const isNumeric = v => v === null || v === undefined || v === '' || typeof v === 'number';
+
+  const seen = new Set();
+  for (const r of rows) {
+    if (r[0] !== '__value__') continue;
+    const sp = splitPeriod(r[1]);
+    if (sp) seen.add(sp.short);
+  }
+  const orderedPeriods = COLUMN_ORDER.filter(c => seen.has(c));
+  const hasPeriods = orderedPeriods.length > 0;
+
+  // Transposed mode: no period structure → make each label a column header,
+  // with its value below. Section headers split into separate mini-tables.
+  if (!hasPeriods) {
+    const items = [];
+    let group = null;
+    for (const r of rows) {
+      const [type, label, value] = r;
+      if (type === '__section__') {
+        if (group && group.cells.length) items.push(group);
+        group = null;
+        items.push({ kind: 'header', label });
+        continue;
+      }
+      if (label.startsWith('  ↳')) continue;
+      if (!group) group = { kind: 'trans', cells: [] };
+      group.cells.push({ label, value });
+    }
+    if (group && group.cells.length) items.push(group);
+    return { items, transposed: true, maxCols: 0, columnLabels: [] };
+  }
+
+  const columnLabels = orderedPeriods;
+  const colIdx = Object.fromEntries(columnLabels.map((c, i) => [c, i]));
+  const primaryCol = colIdx['На отч. дату'] ?? colIdx['Отч. период'] ?? 0;
+
+  const items = [];
+  let i = 0;
+  while (i < rows.length) {
+    const [type, label, value] = rows[i];
+    if (type === '__section__') {
+      items.push({ kind: 'header', label }); i++; continue;
+    }
+    if (label.startsWith('  ↳')) { i++; continue; }
+
+    const sp = splitPeriod(label);
+    const vals = new Array(columnLabels.length).fill(undefined);
+
+    if (sp && sp.indicator && hasPeriods) {
+      vals[colIdx[sp.short]] = value;
+      let j = i + 1;
+      while (j < rows.length && rows[j][0] === '__value__') {
+        const nextLbl = rows[j][1];
+        if (nextLbl.startsWith('  ↳')) { j++; continue; }
+        const sp2 = splitPeriod(nextLbl);
+        if (sp2 && sp2.indicator === sp.indicator && isNumeric(rows[j][2])) {
+          if (colIdx[sp2.short] !== undefined) vals[colIdx[sp2.short]] = rows[j][2];
+          j++;
+        } else break;
+      }
+      items.push({ kind: 'row', label: sp.indicator, vals });
+      i = j;
+      continue;
+    }
+
+    vals[primaryCol] = value;
+    let j = i + 1;
+    let nextFreeCol = primaryCol === 0 ? 1 : 0;
+    while (j < rows.length && rows[j][0] === '__value__' && rows[j][1].startsWith('  ↳')) {
+      if (isNumeric(rows[j][2])) {
+        const sp2 = splitPeriod(rows[j][1]);
+        if (sp2 && colIdx[sp2.short] !== undefined) {
+          vals[colIdx[sp2.short]] = rows[j][2];
+        } else if (nextFreeCol < vals.length) {
+          while (nextFreeCol === primaryCol) nextFreeCol++;
+          if (nextFreeCol < vals.length) vals[nextFreeCol++] = rows[j][2];
+        }
+      }
+      j++;
+    }
+    items.push({ kind: 'row', label, vals });
+    i = j;
+  }
+
+  return { items, transposed: false, maxCols: columnLabels.length, columnLabels };
+}
+    // ─── Detail Page ──────────────────────────────────────────────────────────────
+    function DetailPage({ reportId }) {
+  const [data, setData]       = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen]       = useState({});
+  const toast = useToast();
+
+  useEffect(() => {
+    setLoading(true);
+    api.get(`/api/reports/${encodeURIComponent(reportId)}`)
+      .then(({ data: d }) => {
+        setData(d);
+        const o = {};
+        d.sections.forEach(s => { o[s.key] = true; });
+        setOpen(o);
+      })
+      .catch(e => toast(e.message, 'err'))
+      .finally(() => setLoading(false));
+  }, [reportId]);
+
+  const toggle = key => setOpen(o => ({ ...o, [key]: !o[key] }));
+  const scrollTo = key => {
+    const el = document.getElementById(`s-${key}`);
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+    if (!open[key]) toggle(key);
+  };
+
+  if (loading) return <div style={{ display:'flex', justifyContent:'center', padding:'80px 0' }}><Spinner s={36}/></div>;
+  if (!data)   return <div className="alert alert-err">Отчёт не найден</div>;
+
+  return (
+    <div className="fadein">
+      <div className="topbar" style={{ margin:'-28px -32px 20px', paddingLeft:32 }}>
+        <a href="#/">Реестр отчётов</a>
+        <span className="topbar-sep">/</span>
+        <span style={{ color:'var(--ink-2)', fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:400 }}>{data.org}</span>
+        <div style={{ marginLeft:'auto', display:'flex', gap:6 }}>
+          <a href={`/report/${encodeURIComponent(reportId)}/pdf`} className="btn btn-red btn-sm" target="_blank">
+            <Ic n="pdf" s={12}/> PDF
+          </a>
+          <a href={`/api/report/${encodeURIComponent(reportId)}`} className="btn btn-ghost btn-sm" target="_blank">
+            <Ic n="link" s={12}/> JSON
+          </a>
+        </div>
+      </div>
+
+      <div className="org-hdr">
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:16, flexWrap:'wrap' }}>
+          <div>
+            <h2>{data.org}</h2>
+            <div className="org-meta">
+              <span><b>ИНН</b> {data.inn}</span>
+              <span><b>КПП</b> {data.kpp}</span>
+              <span><b>Год</b> {data.god}</span>
+              <span><b>Период</b> {data.period}</span>
+              <span><b>Дата</b> {data.data_dok}</span>
+              <span><b>КНД</b> {data.knd}</span>
+              <span><b>Программа</b> {data.vers_prog} / форм. {data.vers_form}</span>
+            </div>
+            <div className="org-id">{data.id_faila}</div>
+          </div>
+          <a href="#/" className="btn btn-ghost btn-sm"><Ic n="back" s={12}/> Назад</a>
+        </div>
+      </div>
+
+      <div className="sec-nav">
+        {data.sections.map(s => (
+          <div key={s.key} className="sec-pill" onClick={() => scrollTo(s.key)}>{s.title}</div>
+        ))}
+      </div>
+
+      {data.sections.map(sec => {
+        const { items, maxCols, columnLabels, transposed } = buildTable(sec.rows);
+        const thStyle = {
+          padding:'9px 14px', fontSize:10, fontWeight:600,
+          letterSpacing:'.07em', textTransform:'uppercase',
+          color:'var(--ink-4)', background:'var(--paper-2)',
+          borderBottom:'1px solid var(--ink-5)', whiteSpace:'nowrap',
+        };
+        const renderCell = v => (v === undefined || v === null || v === '')
+          ? <span style={{color:'var(--ink-5)'}}>—</span>
+          : fmt(v);
+        return (
+          <div key={sec.key} id={`s-${sec.key}`} className="sec-panel">
+            <div className="sec-hdr" onClick={() => toggle(sec.key)}>
+              <span className="sec-hdr-text">{sec.title}</span>
+              <span className={`sec-hdr-chevron ${open[sec.key] ? 'open' : ''}`}>
+                <Ic n={open[sec.key] ? 'chevU' : 'chevD'} s={13}/>
+              </span>
+            </div>
+            {open[sec.key] && (transposed ? (
+              <div>
+                {items.map((item, idx) => {
+                  if (item.kind === 'header') {
+                    return <div key={idx} className="dtbl-divider">{item.label}</div>;
+                  }
+                  return (
+                    <div key={idx} className="dtbl-wrap">
+                      <table className="dtbl dtbl-trans">
+                        <thead>
+                          <tr>
+                            {item.cells.map((c, ci) => (
+                              <th key={ci}>{c.label}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            {item.cells.map((c, ci) => {
+                              const neg = typeof c.value === 'number' && c.value < 0;
+                              return (
+                                <td key={ci} className={`${typeof c.value === 'number' ? 'num' : ''} ${neg ? 'neg' : ''}`}>
+                                  {renderCell(c.value)}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="dtbl-wrap">
+              <table className="dtbl">
+                <thead>
+                  <tr>
+                    <th style={{ ...thStyle, textAlign:'left', minWidth:240 }}>Показатель</th>
+                    {Array.from({ length: maxCols }, (_, ci) => (
+                      <th key={ci} style={{ ...thStyle, textAlign:'right', paddingLeft:22, minWidth:110 }}>
+                        {columnLabels[ci] || ''}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item, idx) => {
+                    if (item.kind === 'header') {
+                      return (
+                        <tr key={idx} className="d-sub">
+                          <td colSpan={maxCols + 1}>{item.label}</td>
+                        </tr>
+                      );
+                    }
+                    return (
+                      <tr key={idx} className="d-row">
+                        <td>{item.label}</td>
+                        {Array.from({ length: maxCols }, (_, ci) => {
+                          const v = item.vals[ci];
+                          const neg = typeof v === 'number' && v < 0;
+                          return (
+                            <td key={ci} className={neg ? 'neg' : ''}>
+                              {renderCell(v)}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+    // ─── Upload Page ──────────────────────────────────────────────────────────────
+    function UploadPage() {
+      const [files, setFiles]     = useState([]);
+      const [uploading, setUpl]   = useState(false);
+      const [results, setResults] = useState(null);
+      const [drag, setDrag]       = useState(false);
+      const ref = useRef();
+      const toast = useToast();
+
+      const pick = fl => { setFiles([...fl].filter(f => f.name.endsWith('.xml'))); setResults(null); };
+
+      const submit = async () => {
+        setUpl(true);
+        try {
+          const res = await api.upload(files);
+          setResults(res.results);
+          const ok = res.results.filter(r => r.ok).length;
+          const bad = res.results.filter(r => !r.ok).length;
+          if (ok)  { toast(`Загружено: ${ok} файл(ов)`, 'ok');  setFiles([]); }
+          if (bad) toast(`Ошибок: ${bad}`, 'err');
+        } catch(e) { toast(e.message, 'err'); }
+        finally { setUpl(false); }
+      };
+
+      return (
+        <div className="fadein" style={{ maxWidth:580 }}>
+          <div className="page-head">
+            <h1>Загрузка XML</h1>
+            <p>Файлы отчётности NO_BUHOTCH в кодировке windows-1251 или UTF-8</p>
+          </div>
+
+          <div
+            className={`upzone ${drag ? 'drag' : ''}`}
+            onClick={() => ref.current?.click()}
+            onDragOver={e => { e.preventDefault(); setDrag(true); }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={e => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files); }}
+          >
+            <span className="upzone-ico">📂</span>
+            <div style={{ fontFamily:'var(--serif)', fontSize:15, color:'var(--ink-2)', marginBottom:6 }}>
+              Нажмите или перетащите файлы
+            </div>
+            <div style={{ fontSize:12, color:'var(--ink-4)' }}>Поддерживаются файлы NO_BUHOTCH_*.xml</div>
+            <input ref={ref} type="file" multiple accept=".xml" style={{ display:'none' }} onChange={e => pick(e.target.files)}/>
+          </div>
+
+          {files.length > 0 && (
+            <div className="card" style={{ marginTop:10, padding:'12px 16px' }}>
+              <div style={{ fontSize:10.5, fontWeight:600, textTransform:'uppercase', letterSpacing:'.07em', color:'var(--ink-4)', marginBottom:8 }}>
+                Выбрано: {files.length}
+              </div>
+              {files.map((f,i) => (
+                <div key={i} style={{ display:'flex', alignItems:'center', gap:8, padding:'4px 0', fontSize:12.5 }}>
+                  <Ic n="file" s={13}/> {f.name}
+                  <span style={{ marginLeft:'auto', fontFamily:'var(--mono)', fontSize:11, color:'var(--ink-4)' }}>
+                    {(f.size/1024).toFixed(1)} KB
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {files.length > 0 && (
+            <button className="btn btn-primary btn-lg" style={{ marginTop:10, width:'100%', justifyContent:'center' }} onClick={submit} disabled={uploading}>
+              {uploading ? <><Spinner s={15}/> Загружаю...</> : <><Ic n="upload" s={14}/> Загрузить в базу данных</>}
+            </button>
+          )}
+
+          {results && (
+            <div style={{ marginTop:12 }}>
+              {results.map((r,i) => (
+                <div key={i} className={`alert ${r.ok ? 'alert-ok' : 'alert-err'}`}>
+                  <Ic n={r.ok ? 'check' : 'x'} s={14}/>
+                  <div>
+                    <span style={{ fontWeight:600 }}>{r.name}</span>
+                    {!r.ok && <div style={{ fontSize:11.5, marginTop:2, opacity:.8 }}>{r.error}</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="code-block">
+            <b>CLI:</b> python parser.py report.xml --mongo mongodb://localhost:27017
+          </div>
+        </div>
+      );
+    }
+
+    // ─── Settings Page ────────────────────────────────────────────────────────────
+    function SettingsPage() {
+      const [status, setStatus] = useState(null);
+      const [form, setForm]     = useState({ mongo_uri:'', db_name:'' });
+      const [saving, setSaving] = useState(false);
+      const toast = useToast();
+
+      const loadStatus = () =>
+        fetch('/api/status').then(r => r.json()).then(j => {
+          setStatus(j);
+          setForm({ mongo_uri: j.mongo_uri || '', db_name: j.db_name || '' });
+        });
+
+      useEffect(() => { loadStatus(); }, []);
+
+      const save = async () => {
+        setSaving(true);
+        try {
+          const res = await api.postJson('/api/settings', form);
+          await loadStatus();
+          toast(res.backend === 'mongo' ? 'MongoDB подключена' : 'MongoDB недоступна — используется SQLite',
+                res.backend === 'mongo' ? 'ok' : 'info');
+        } catch(e) { toast(e.message, 'err'); }
+        finally { setSaving(false); }
+      };
+
+      const isMongo = status?.backend === 'mongo';
+
+      return (
+        <div className="fadein" style={{ maxWidth:500 }}>
+          <div className="page-head">
+            <h1>Настройки</h1>
+            <p>Управление подключением к базе данных</p>
+          </div>
+
+          {status && (
+            <div className="status-row">
+              <div className="status-ico" style={{ background: isMongo ? 'var(--green-bg)' : 'var(--gold-bg)' }}>
+                <Ic n="db" s={16}/>
+              </div>
+              <div>
+                <div style={{ fontWeight:600, fontSize:13 }}>
+                  {isMongo ? 'MongoDB активна' : 'Используется SQLite (встроенный)'}
+                </div>
+                <div style={{ fontFamily:'var(--mono)', fontSize:11, color:'var(--ink-4)', marginTop:2 }}>
+                  {status.mongo_uri}
+                </div>
+              </div>
+              <span className={`tag ${isMongo ? 'tag-green' : 'tag-gold'}`} style={{ marginLeft:'auto' }}>
+                {status.backend}
+              </span>
+            </div>
+          )}
+
+          <div className="card" style={{ padding:22 }}>
+            <div className="fg">
+              <label className="flbl">URI подключения MongoDB</label>
+              <input
+                className="finp mono"
+                value={form.mongo_uri}
+                onChange={e => setForm(f => ({ ...f, mongo_uri: e.target.value }))}
+                placeholder="mongodb://localhost:27017"
+              />
+              <div className="fhint">
+                mongodb://localhost:27017<br/>
+                mongodb+srv://user:pass@cluster.mongodb.net/
+              </div>
+            </div>
+            <div className="fg">
+              <label className="flbl">Имя базы данных</label>
+              <input
+                className="finp"
+                value={form.db_name}
+                onChange={e => setForm(f => ({ ...f, db_name: e.target.value }))}
+                placeholder="buhotch"
+              />
+            </div>
+            <button className="btn btn-primary btn-lg" style={{ width:'100%', justifyContent:'center' }} onClick={save} disabled={saving}>
+              {saving ? <><Spinner s={15}/> Проверяю подключение...</> : 'Сохранить и проверить'}
+            </button>
+          </div>
+
+          <div className="code-block">
+            <b>Переменные окружения (приоритет выше):</b><br/>
+            MONGO_URI=mongodb://... python app.py<br/>
+            DB_NAME=mydb python app.py
+          </div>
+        </div>
+      );
+    }
+
+    // ─── App ──────────────────────────────────────────────────────────────────────
+    function App() {
+      const [route, setRoute]   = useState(getRoute());
+      const [status, setStatus] = useState(null);
+
+      useEffect(() => {
+        const h = () => setRoute(getRoute());
+        window.addEventListener('hashchange', h);
+        return () => window.removeEventListener('hashchange', h);
+      }, []);
+
+      useEffect(() => {
+        fetch('/api/status').then(r => r.json()).then(setStatus).catch(() => {});
+        const t = setInterval(() => fetch('/api/status').then(r=>r.json()).then(setStatus).catch(()=>{}), 30000);
+        return () => clearInterval(t);
+      }, []);
+
+      const page = {
+        list:     <ReportsPage />,
+        detail:   <DetailPage reportId={route.id} />,
+        upload:   <UploadPage />,
+        settings: <SettingsPage />,
+      }[route.page] || <ReportsPage />;
+
+      return (
+        <ToastProvider>
+          <Sidebar route={route} status={status} />
+          <div className="main">
+            <div className="scroller">{page}</div>
+          </div>
+        </ToastProvider>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

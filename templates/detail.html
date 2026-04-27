@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ org }} / {{ god }}{% endblock %}
+{% block content %}
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Реестр отчётов</a></li>
+    <li class="breadcrumb-item active">{{ org }}</li>
+  </ol>
+</nav>
+
+<div class="org-hdr">
+  <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+    <div>
+      <h6>{{ org }}</h6>
+      <div class="org-meta">
+        <span>ИНН <b>{{ inn }}</b></span>
+        <span>Год <b>{{ god }}</b></span>
+        <span>Период <b>{{ period }}</b></span>
+        <span>Дата <b>{{ data_dok }}</b></span>
+        <span>КНД <b>{{ knd }}</b></span>
+        <span>Версия <b>{{ vers_prog }} / {{ vers_form }}</b></span>
+      </div>
+      <div style="font-size:.72rem;color:#a0a8b8;margin-top:6px;word-break:break-all">{{ id_faila }}</div>
+    </div>
+    <div class="d-flex gap-1 flex-wrap">
+      <a href="{{ url_for('export_pdf', report_id=id_faila) }}"
+         class="btn btn-outline-danger btn-sm">↓ PDF</a>
+      <a href="{{ url_for('api_report', report_id=id_faila) }}"
+         class="btn btn-outline-secondary btn-sm" target="_blank">JSON</a>
+      <a href="{{ url_for('index') }}"
+         class="btn btn-outline-secondary btn-sm">← Назад</a>
+    </div>
+  </div>
+</div>
+
+{% if sections %}
+<div class="sec-nav">
+  {% for sec in sections %}
+  <a href="#sec-{{ sec.key }}">{{ sec.title }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% for sec in sections %}
+<div id="sec-{{ sec.key }}" class="panel">
+  <div class="panel-header" onclick="toggle(this)">
+    <span>{{ sec.title }}</span>
+    <span class="toggle">▼</span>
+  </div>
+  <div class="panel-body">
+    <div class="dtbl">
+      {% for row in sec.rows %}
+        {% if row[0] == '__section__' %}
+          <div class="dsub">{{ row[1] }}</div>
+        {% else %}
+          <div class="drow">
+            <div class="drow-label">{{ row[1] }}</div>
+            <div class="drow-value">
+              {% set v = row[2] %}
+              {% if v is none or v == '' %}<span style="color:#ccc">—</span>
+              {% elif v is number %}{{ "{:,}".format(v).replace(",", " ") }}
+              {% else %}{{ v }}{% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% endblock %}
+{% block scripts %}
+<script>
+function toggle(head) {
+  const body = head.nextElementSibling;
+  const hidden = body.style.display === 'none';
+  body.style.display = hidden ? '' : 'none';
+  head.classList.toggle('collapsed', !hidden);
+}
+document.querySelectorAll('.sec-nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (!t) return;
+    const body = t.querySelector('.panel-body');
+    const head = t.querySelector('.panel-header');
+    if (body && body.style.display === 'none') toggle(head);
+    t.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+  </script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Реестр отчётов{% endblock %}
+{% block content %}
+
+<div class="page-title">
+  Реестр отчётов
+  <small>Найдено: {{ rows|length }}</small>
+  <a href="{{ url_for('upload') }}" class="btn btn-primary ms-auto" style="font-size:.8rem">
+    ↑ Загрузить XML
+  </a>
+</div>
+
+<div style="background:#fff;border:1px solid var(--line);padding:10px 14px;margin-bottom:16px;">
+  <form method="get" class="d-flex gap-2">
+    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm"
+           placeholder="Наименование, ИНН, идентификатор файла...">
+    <button class="btn btn-primary btn-sm px-4">Найти</button>
+    {% if q %}<a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">Сбросить</a>{% endif %}
+  </form>
+</div>
+
+{% if rows %}
+<div style="border:1px solid var(--line);overflow:hidden;">
+  <table class="list-tbl">
+    <thead>
+      <tr>
+        <th style="width:32%;padding-left:16px">Наименование организации</th>
+        <th>ИНН</th>
+        <th>КПП</th>
+        <th>Год</th>
+        <th>Период</th>
+        <th>Дата</th>
+        <th>КНД</th>
+        <th>Корр.</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td style="padding-left:16px;font-weight:600;max-width:260px">
+          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ r.org }}">
+            {{ r.org }}
+          </div>
+        </td>
+        <td style="font-family:monospace">{{ r.inn }}</td>
+        <td style="font-family:monospace;color:var(--muted)">{{ r.kpp }}</td>
+        <td><b>{{ r.god }}</b></td>
+        <td>{{ r.period }}</td>
+        <td style="color:var(--muted)">{{ r.data_dok }}</td>
+        <td><span class="tag tag-blue">{{ r.knd }}</span></td>
+        <td>
+          {% if r.korr %}<span class="tag">№{{ r.korr }}</span>
+          {% else %}<span style="color:var(--line)">—</span>{% endif %}
+        </td>
+        <td style="padding-right:14px">
+          <a href="{{ url_for('detail', report_id=r.id) }}"
+             class="btn btn-outline-primary btn-sm">Открыть</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div style="text-align:center;padding:60px 0;color:var(--muted);border:1px dashed var(--line);background:#fff">
+  {% if q %}
+    По запросу «{{ q }}» ничего не найдено.
+  {% else %}
+    База данных пуста. <a href="{{ url_for('upload') }}">Загрузите XML-файл</a>.
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
